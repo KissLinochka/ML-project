@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Входные данные CatBoost v1",
+  "type": "object",
+  "properties": {
+    "Previously_Insured": {
+      "type": "integer",
+      "enum": [0, 1],
+      "description": "Предыдущая автостраховка. 0 — нет, 1 — да."
+    },
+    "Vehicle_Damage": {
+      "type": "string",
+      "enum": ["Yes", "No"],
+      "description": "Повреждения автомобиля. Yes — да, No — нет."
+    },
+    "Age": {
+      "type": "integer",
+      "minimum": 18,
+      "maximum": 100,
+      "description": "Возраст клиента в полных годах."
+    }
+  },
+  "required": ["Previously_Insured", "Vehicle_Damage", "Age"],
+  "additionalProperties": false
+}
