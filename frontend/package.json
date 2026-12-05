@@ -1,0 +1,17 @@
+{
+  "name": "kotopolis-frontend",
+  "version": "6.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/server.mjs --demo",
+    "build": "node scripts/build.mjs",
+    "build:demo": "node scripts/build.mjs --demo",
+    "preview": "node scripts/server.mjs --preview",
+    "test": "node --test scripts/contract.test.mjs",
+    "offline": "node scripts/offline.mjs"
+  }
+}
