@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "features": [
+    "Previously_Insured",
+    "Vehicle_Damage",
+    "Age"
+  ],
+  "categorical_features": [
+    "Vehicle_Damage"
+  ],
+  "categorical_transform": "astype(str)",
+  "positive_class": 1,
+  "threshold": 0.6629554843460355,
+  "train_rows": 100000
+}
