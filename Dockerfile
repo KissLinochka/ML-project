@@ -57,6 +57,7 @@ RUN echo 'server { \
 # Открываем единый порт для Amvera
 EXPOSE 80
 
-# Одновременно запускаем бэкенд на порту 8000 и Nginx на порту 80
-CMD ["sh", "-c", "python3 -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 & nginx -g 'daemon off;'"]
+
+CMD ["sh", "-c", "python3 -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 & nginx -g 'daemon off;'"]
+
 
