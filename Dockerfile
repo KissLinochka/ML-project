@@ -47,5 +47,6 @@ ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
 # Открываем единый порт наружу для Amvera
 EXPOSE 80
 
-# Запускаем одновременно бэкенд на порту 8000 и Nginx на порту 80
-CMD ["sh", "-c", "python3 -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 & nginx -g 'daemon off;'"]
+
+CMD python3 -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 & nginx -g "daemon off;"
+
