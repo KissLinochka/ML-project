@@ -1,49 +1,38 @@
 # === СТАДИЯ 1: Сборка фронтенда (React/Vue/Node.js) ===
 FROM node:18-alpine AS frontend-builder
 WORKDIR /app
-
-# Копируем папку shared, так как фронтенд ссылается на нее при сборке
 COPY shared/ ./shared/
-
-# Переходим в рабочую директорию фронтенда
 WORKDIR /app/frontend
-
-# Копируем файлы конфигурации фронта и устанавливаем зависимости
 COPY frontend/package*.json ./
 RUN npm ci
-
-# Копируем весь исходный код фронта и собираем его в статические файлы
 COPY frontend/ ./
 RUN npm run build
 
-# === СТАДИЯ 2: Подготовка Python бэкенда (Обновили до 3.11) ===
-FROM python:3.11-slim AS backend-builder
+# === СТАДИЯ 2: Финальный контейнер, который объединяет всё ===
+FROM python:3.11-slim
 WORKDIR /app
-# Копируем зависимости бэка и устанавливаем их
-COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-# Копируем код бэкенда, файлы моделей и shared
+
+# Устанавливаем веб-сервер Nginx внутрь Python-образа
+RUN apt-get update && apt-get install -y nginx && rm -rf /var/lib/apt/lists/*
+
+# Копируем код проекта
 COPY backend/ ./backend/
 COPY ml/ ./ml/
 COPY models/ ./models/
 COPY shared/ ./shared/
 
-# === СТАДИЯ 3: Итоговый контейнер с Nginx, который объединит всё ===
-FROM nginx:alpine
-# Переносим Python 3.11 и установленные библиотеки из прошлых стадий
-COPY --from=backend-builder /app /app
-COPY --from=backend-builder /usr/local /usr/local
-# Устанавливаем Python в финальный контейнер
-RUN apk add --no-cache python3
+# Устанавливаем все зависимости Python бэкенда (включая uvicorn и catboost)
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Копируем собранный фронтенд в папку Nginx
-COPY --from=frontend-builder /app/frontend/dist /usr/share/nginx/html
+COPY --from=frontend-builder /app/frontend/dist /var/www/html
 
-# Настраиваем веб-сервер Nginx: он будет отдавать фронтенд, а запросы к /api перенаправлять в Python
+# Перенастраиваем Nginx на отдачу фронта и проксирование /api к Python на порт 8000
 RUN echo 'server { \
     listen 80; \
     location / { \
-        root /usr/share/nginx/html; \
+        root /var/www/html; \
         index index.html; \
         try_files $uri $uri/ /index.html; \
     } \
@@ -52,12 +41,11 @@ RUN echo 'server { \
         proxy_set_header Host $host; \
         proxy_set_header X-Real-IP $remote_addr; \
     } \
-}' > /etc/nginx/conf.d/default.conf
+}' > /etc/nginx/sites-available/default && \
+ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
 
-# Открываем единый порт для Amvera
+# Открываем единый порт наружу для Amvera
 EXPOSE 80
 
-
+# Запускаем одновременно бэкенд на порту 8000 и Nginx на порту 80
 CMD ["sh", "-c", "python3 -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 & nginx -g 'daemon off;'"]
-
-
